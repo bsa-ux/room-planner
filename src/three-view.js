@@ -39,6 +39,8 @@ export function floorAt(x,y){aim(x,y);const v=new Vector3();return ray.ray.inter
 export const enable=b=>{ctl.enabled=b};
 export const canvas=()=>ren.domElement;
 export function picture(){drawNow();return ren.domElement.toDataURL('image/png')}
+/* one large picture for the PDF: the angle on screen when keep is true, otherwise the corner view */
+export function photo(state,keep,w=1800,h=1160){const p=cam.position.clone(),t=ctl.target.clone(),f=cam.fov;ren.setPixelRatio(1);ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();build(state);if(!keep)look('corner',.86);drawNow();const u=ren.domElement.toDataURL('image/jpeg',.92);ren.setPixelRatio(Math.min(2,devicePixelRatio));cam.fov=f;cam.position.copy(p);ctl.target.copy(t);size();ctl.update();return u}
 export function shots(state,styles){const p=cam.position.clone(),t=ctl.target.clone(),f=cam.fov,out=[];ren.setPixelRatio(1);ren.setSize(520,330,false);cam.aspect=520/330;cam.updateProjectionMatrix();for(const s of styles){build({...state,style:s});look('corner',.84);drawNow();out.push(ren.domElement.toDataURL('image/jpeg',.86))}last='';ren.setPixelRatio(Math.min(2,devicePixelRatio));cam.fov=f;cam.position.copy(p);ctl.target.copy(t);build(state);size();ctl.update();return out}
 function buildRoom(state){R=state.room;const Y=state.style;if(room){scene.remove(room);room.traverse(o=>{if(o.userData.own)o.geometry.dispose()})}for(const l of scene.children.filter(o=>o.isLight||o.userData.t))scene.remove(l);
  room=new Group();scene.add(room);walls=[];const W=R.w,L=R.l,S=Math.max(W,L);

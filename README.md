@@ -19,6 +19,7 @@ Download `index.html` and open it in a modern browser. It is one self-contained 
 - **Layout checks:** overlapping pieces, pieces outside the room, blocked doors, pieces that can't be reached, and wall items that overlap.
 - **Item list and price:** updates as you edit, and rounds up to full packs.
 - **Save and share:** plans are saved in your browser. Download a plan as a file to open it on another computer, or print it.
+- **PDF:** download the final look as a PDF with the 2D plan, the 3D view and an optional page with the furniture list, price and finishes.
 
 ## Controls
 
@@ -45,7 +46,7 @@ npm install
 npm run build
 ```
 
-The build bundles everything in `src/` into `index.html`. Don't edit `index.html` in the main folder by hand.
+The build bundles everything in `src/` into `index.html`, and writes the same file to `public/` for hosting. Don't edit `index.html` in the main folder by hand.
 
 | File | What it holds |
 |---|---|
@@ -53,9 +54,16 @@ The build bundles everything in `src/` into `index.html`. Don't edit `index.html
 | `src/finishes.js` | Floor and wall patterns, colors and ready-made looks |
 | `src/main.js` | 2D editor, panels, dialogs, saving, sharing and printing |
 | `src/three-view.js` | 3D view and 3D editing, with furniture models built in code |
+| `src/pdf.js` | Small PDF writer used by the PDF download |
 | `src/style.css`, `src/index.html` | Styles and page structure |
 
 To use your own furniture, edit the catalog `C` at the top of `src/core.js`. To add a finish or a look, edit `src/finishes.js`. All measurements are in inches.
+
+## Deploy
+
+On Vercel, import the repository and deploy. `vercel.json` already sets the build command and the output folder (`public`), so no project settings are needed.
+
+On any other static host, run `npm run build` and publish the `public` folder.
 
 ## Limits
 
