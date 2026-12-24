@@ -1,6 +1,6 @@
 # Room Planner
 
-An interactive room planner that runs in the browser. Arrange furniture on a to-scale 2D floor plan, get instant layout checks, and see the same room in 3D.
+An interactive room planner that runs in the browser. Arrange furniture on a to-scale 2D floor plan, see where people can walk, try floor and wall finishes, and edit the same room in 3D.
 
 This is a prototype. The furniture, sizes and prices are sample data.
 
@@ -10,13 +10,15 @@ Download `index.html` and open it in a modern browser. It is one self-contained 
 
 ## Features
 
-- **2D plan:** drag, rotate, recolor, duplicate and delete pieces, with undo and redo. Pieces snap to the grid, the walls and each other.
-- **3D view:** look around the room, or jump to the view from above, a student's seat or the front of the room. Pieces are moved in the 2D plan.
-- **Room setup:** set the width, length, teaching wall, doors and windows.
-- **Starting layouts:** small groups, rows, shared tables or an empty room.
-- **Layout checks:** overlapping pieces, pieces outside the room, blocked doors, and pieces that can't be reached from the door on a path of the chosen width.
+- **2D plan:** drag, rotate, recolor, duplicate, line up and space pieces, with undo and redo. Pieces snap to the grid, the walls and each other.
+- **3D view:** drag pieces to move them, or look around the room. Jump to the view from above, a student's seat or the front of the room, and save a picture.
+- **Walking paths:** green shows floor that people can reach from the door on a path of the chosen width. Orange shows floor that is too tight or cut off. Select a piece to see the route to it and its length. Works in 2D and 3D.
+- **Walls:** drag the whiteboard, doors and windows along a wall or across to another one. Add as many as you need.
+- **Style:** seven floor patterns, five wall patterns, any color, an accent wall and furniture colors. Compare six ready-made looks side by side in 3D with your own room and furniture.
+- **Starting layouts:** small groups, rows, shared tables or an empty room, arranged to face the teaching wall.
+- **Layout checks:** overlapping pieces, pieces outside the room, blocked doors, pieces that can't be reached, and wall items that overlap.
 - **Item list and price:** updates as you edit, and rounds up to full packs.
-- **Save and print:** plans are saved in your browser only.
+- **Save and share:** plans are saved in your browser. Download a plan as a file to open it on another computer, or print it.
 
 ## Controls
 
@@ -25,13 +27,14 @@ Download `index.html` and open it in a modern browser. It is one self-contained 
 | Add a piece | Click it in the list, or drag it into the room |
 | Select several | Shift-click, or drag a box around them |
 | Select a desk group | Double-click one of its pieces |
-| Move | Drag, or use the arrow keys (1 in, or 12 in with Shift) |
+| Move | Drag in 2D or 3D, or use the arrow keys (1 in, or 12 in with Shift) |
+| Move a whiteboard, door or window | Drag it in the 2D plan, along its wall or to another wall |
 | Rotate | Drag the round handle, or press `R` |
 | Move without snapping | Hold `Alt` while dragging |
 | Duplicate | `Ctrl` or `Cmd` + `D` |
 | Delete | `Delete` |
 | Undo, redo | `Ctrl` or `Cmd` + `Z`, `Ctrl` or `Cmd` + `Y` |
-| Zoom | Scroll, or use the buttons under the plan |
+| Zoom | Scroll, pinch, or use the buttons under the plan |
 
 ## Change the code
 
@@ -46,16 +49,19 @@ The build bundles everything in `src/` into `index.html`. Don't edit `index.html
 
 | File | What it holds |
 |---|---|
-| `src/core.js` | Furniture catalog, geometry, layout checks, starting layouts and price totals |
-| `src/main.js` | 2D editor, panels, dialogs, saving and printing |
-| `src/three-view.js` | 3D view, with furniture models built in code |
+| `src/core.js` | Furniture catalog, geometry, layout checks, walking paths, starting layouts and price totals |
+| `src/finishes.js` | Floor and wall patterns, colors and ready-made looks |
+| `src/main.js` | 2D editor, panels, dialogs, saving, sharing and printing |
+| `src/three-view.js` | 3D view and 3D editing, with furniture models built in code |
 | `src/style.css`, `src/index.html` | Styles and page structure |
 
-To use your own furniture, edit the catalog `C` at the top of `src/core.js`. All measurements are in inches.
+To use your own furniture, edit the catalog `C` at the top of `src/core.js`. To add a finish or a look, edit `src/finishes.js`. All measurements are in inches.
 
 ## Limits
 
 - The walking path check is a planning aid. It is not a building code or accessibility check.
+- Rooms are rectangles. Columns, sinks, power outlets and other fixed features aren't supported yet.
+- Finishes are drawn patterns, not real product samples, and colors vary between screens.
 - The cart is a sample and doesn't connect to a store.
 - Furniture models are simple shapes, not manufacturer models.
 

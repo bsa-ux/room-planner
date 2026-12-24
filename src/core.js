@@ -34,14 +34,22 @@ export function quick(R,I){const P=I.map(poly),B=P.map(p=>box([p])),over=new Set
   for(let j=i+1;j<I.length;j++){const a=B[i],b=B[j];if(a.l>=b.r||b.l>=a.r||a.t>=b.b||b.t>=a.b)continue;if(clash(I[i],I[j],P[i],P[j])){over.add(I[i].id);over.add(I[j].id);pairs++}}}
  return{over,out,door,pairs,P,B}}
 /* walk path: flood from every door through floor that has half the path width clear on all sides */
-export function walk(R,I,path,Q=quick(R,I)){const st=3,r=path/2-1.5,nx=Math.floor(R.w/st),ny=Math.floor(R.l/st),free=new Uint8Array(nx*ny).fill(1),at=(i,j)=>j*nx+i;
+export function walk(R,I,path,Q=quick(R,I)){const st=3,r=path/2-1.5,nx=Math.floor(R.w/st),ny=Math.floor(R.l/st),N=nx*ny,free=new Uint8Array(N).fill(1),solid=new Uint8Array(N),at=(i,j)=>j*nx+i;
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=(i+.5)*st,y=(j+.5)*st;if(x<r||y<r||x>R.w-r||y>R.l-r)free[at(i,j)]=0}
- Q.P.forEach((p,n)=>{const b=Q.B[n];for(let j=Math.max(0,Math.floor((b.t-r)/st));j<=Math.min(ny-1,Math.floor((b.b+r)/st));j++)for(let i=Math.max(0,Math.floor((b.l-r)/st));i<=Math.min(nx-1,Math.floor((b.r+r)/st));i++)if(free[at(i,j)]&&dist((i+.5)*st,(j+.5)*st,p)<r)free[at(i,j)]=0});
- const seen=new Uint8Array(nx*ny),q=[],doors=R.op.filter(o=>o.t==='door');
- for(const o of doors){const z=zone(R,o),b=box([z]);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=(i+.5)*st,y=(j+.5)*st;if(x>=b.l-3&&x<=b.r+3&&y>=b.t-3&&y<=b.b+3&&free[at(i,j)]&&!seen[at(i,j)]){seen[at(i,j)]=1;q.push(i,j)}}}
- for(let n=0;n<q.length;n+=2){const i=q[n],j=q[n+1];for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<nx&&y<ny&&free[at(x,y)]&&!seen[at(x,y)]){seen[at(x,y)]=1;q.push(x,y)}}}
- const cut=new Set();if(doors.length)I.forEach((it,n)=>{const b=Q.B[n],m=path/2+11;let ok=false;for(let j=Math.max(0,Math.floor((b.t-m)/st));!ok&&j<=Math.min(ny-1,Math.floor((b.b+m)/st));j++)for(let i=Math.max(0,Math.floor((b.l-m)/st));i<=Math.min(nx-1,Math.floor((b.r+m)/st));i++)if(seen[at(i,j)]&&dist((i+.5)*st,(j+.5)*st,Q.P[n])<=m){ok=true;break}if(!ok)cut.add(it.id)});
- return{cut,seen,nx,ny,st,doors:doors.length}}
+ Q.P.forEach((p,n)=>{const b=Q.B[n];for(let j=Math.max(0,Math.floor((b.t-r)/st));j<=Math.min(ny-1,Math.floor((b.b+r)/st));j++)for(let i=Math.max(0,Math.floor((b.l-r)/st));i<=Math.min(nx-1,Math.floor((b.r+r)/st));i++){const k=at(i,j);if(free[k]||!solid[k]){const d=dist((i+.5)*st,(j+.5)*st,p);if(d<r)free[k]=0;if(d<=0)solid[k]=1}}});
+ const seen=new Uint8Array(N),prev=new Int32Array(N).fill(-1),q=[],doors=R.op.filter(o=>o.t==='door');
+ for(const o of doors){const z=zone(R,o),b=box([z]),c=[(b.l+b.r)/2,(b.t+b.b)/2],S=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=(i+.5)*st,y=(j+.5)*st;if(x>=b.l-3&&x<=b.r+3&&y>=b.t-3&&y<=b.b+3&&free[at(i,j)]&&!seen[at(i,j)])S.push([Math.hypot(x-c[0],y-c[1]),i,j])}
+  S.sort((a,b)=>a[0]-b[0]);if(S[0]){seen[at(S[0][1],S[0][2])]=1;q.push(at(S[0][1],S[0][2]))}for(const s of S.slice(1)){const k=at(s[1],s[2]);seen[k]=1;prev[k]=at(S[0][1],S[0][2]);q.push(k)}}
+ for(let n=0;n<q.length;n++){const k=q[n],i=k%nx,j=(k-i)/nx;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,y=j+b,m=at(x,y);if(x>=0&&y>=0&&x<nx&&y<ny&&free[m]&&!seen[m]){seen[m]=1;prev[m]=k;q.push(m)}}}
+ const cut=new Set(),near=n=>{const b=Q.B[n],m=path/2+11;let v=-1,g=1e9;for(let j=Math.max(0,Math.floor((b.t-m)/st));j<=Math.min(ny-1,Math.floor((b.b+m)/st));j++)for(let i=Math.max(0,Math.floor((b.l-m)/st));i<=Math.min(nx-1,Math.floor((b.r+m)/st));i++)if(seen[at(i,j)]){const d=dist((i+.5)*st,(j+.5)*st,Q.P[n]);if(d<=m&&d<g){g=d;v=at(i,j)}}return v};
+ if(doors.length)I.forEach((it,n)=>{if(near(n)<0)cut.add(it.id)});
+ /* 0 = furniture, 1 = open floor too tight for the path, 2 = floor the path covers */
+ const cover=()=>{const D=new Float32Array(N).fill(1e6);for(let k=0;k<N;k++)if(seen[k])D[k]=0;const G=(n,s,off)=>{const f=[];for(let i=0;i<n;i++)f.push(D[off+i*s]);const v=[0],z=[-1e9,1e9];let k=0;for(let i=1;i<n;i++){let s2;do{s2=((f[i]+i*i)-(f[v[k]]+v[k]*v[k]))/(2*i-2*v[k]);}while(s2<=z[k]&&--k>=0);k++;v[k]=i;z[k]=s2;z[k+1]=1e9}k=0;for(let i=0;i<n;i++){while(z[k+1]<i)k++;D[off+i*s]=(i-v[k])**2+f[v[k]]}};for(let j=0;j<ny;j++)G(nx,1,j*nx);for(let i=0;i<nx;i++)G(ny,nx,i);const m=((path/2)/st+.5)**2,o=new Uint8Array(N);for(let k=0;k<N;k++)o[k]=solid[k]?0:D[k]<=m?2:1;return o};
+ /* shortest walk from the door to a piece, pulled tight around corners */
+ const route=id=>{const n=I.findIndex(i=>i.id===id);if(n<0)return null;let k=near(n);if(k<0)return null;const raw=[];for(;k>=0;k=prev[k])raw.push([k%nx,Math.floor(k/nx)]);raw.reverse();const clear=(a,b)=>{const s=Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))*2;for(let t=1;t<s;t++)if(!seen[at(Math.round(a[0]+(b[0]-a[0])*t/s),Math.round(a[1]+(b[1]-a[1])*t/s))])return false;return true};const out=[raw[0]];for(let i=0;i<raw.length-1;){let j=raw.length-1;while(j>i+1&&!clear(raw[i],raw[j]))j--;out.push(raw[j]);i=j}const pts=out.map(p=>[(p[0]+.5)*st,(p[1]+.5)*st]);return{pts,len:pts.reduce((a,p,i)=>i?a+Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]):0,0)}};
+ return{cut,seen,nx,ny,st,doors:doors.length,cover,route}}
+/* wall items (door, window, board) that share the same stretch of wall */
+export const wallClash=R=>{const o=[];R.op.forEach((a,i)=>R.op.forEach((b,j)=>{if(j>i&&a.wall===b.wall&&a.pos<b.pos+b.w-1&&b.pos<a.pos+a.w-1)o.push([i,j])}));return o};
 export const first=k=>Object.keys(C[k].col)[0];
 /* starting layouts, drawn for a teaching wall at the top and then turned to the chosen wall */
 export function layout(R,kind,n,path){const side=R.front==='E'||R.front==='W',W=side?R.l:R.w,L=side?R.w:R.l,out=[],it=(k,x,y,r=0)=>({k,x,y,r,c:first(k)});
