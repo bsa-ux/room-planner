@@ -1,0 +1,14 @@
+{
+  "name": "room-planner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive room planner for the browser: edit a to-scale 2D floor plan, check the layout and view it in 3D.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "three": "0.188.0"
+  }
+}
